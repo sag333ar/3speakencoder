@@ -3,10 +3,6 @@ import { WebSocketServer } from 'ws';
 import { createServer } from 'http';
 import { logger } from './Logger';
 import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export interface DashboardEvent {
   type: 'status' | 'job' | 'log' | 'config';
@@ -50,6 +46,11 @@ export class DashboardService {
   private setupExpress(): void {
     // Serve static files
     this.app.use(express.static(path.join(__dirname, '../dashboard')));
+    
+    // Root route to serve dashboard
+    this.app.get('/', (req, res) => {
+      res.sendFile(path.join(__dirname, '../dashboard/index.html'));
+    });
     
     // API endpoints
     this.app.get('/api/status', (req, res) => {

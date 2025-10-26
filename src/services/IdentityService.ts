@@ -1,9 +1,12 @@
 import { EncoderConfig } from '../config/ConfigLoader';
-import { Ed25519Provider } from 'key-did-provider-ed25519';
-import KeyResolver from 'key-did-resolver';
-import { DID, DagJWS } from 'dids';
 import * as crypto from 'crypto';
 import { logger } from './Logger';
+
+// ES Module loader function
+async function loadESModule(moduleName: string) {
+  const module = await eval(`import("${moduleName}")`);
+  return module;
+}
 
 export interface JWSPayload {
   [key: string]: any;
@@ -11,7 +14,7 @@ export interface JWSPayload {
 
 export class IdentityService {
   private config: EncoderConfig;
-  private identity: DID | null = null;
+  private identity: any = null;
 
   constructor(config: EncoderConfig) {
     this.config = config;
@@ -19,6 +22,26 @@ export class IdentityService {
 
   async initialize(): Promise<void> {
     try {
+      // Load ES modules dynamically
+      const Ed25519ProviderModule = await loadESModule('key-did-provider-ed25519');
+      const KeyResolverModule = await loadESModule('key-did-resolver');
+      const DIDModule = await loadESModule('dids');
+      
+      const { Ed25519Provider } = Ed25519ProviderModule;
+      const { DID } = DIDModule;
+      
+      // Handle KeyResolver - it exports both default.getResolver and direct getResolver
+      let KeyResolver: any;
+      if (KeyResolverModule.getResolver) {
+        // Direct export
+        KeyResolver = KeyResolverModule;
+      } else if (KeyResolverModule.default && KeyResolverModule.default.getResolver) {
+        // Default export
+        KeyResolver = KeyResolverModule.default;
+      } else {
+        throw new Error('Could not find getResolver function in key-did-resolver module');
+      }
+      
       let privateKey: Buffer | null = null;
       
       if (this.config.node.privateKey) {
@@ -38,7 +61,7 @@ export class IdentityService {
       const provider = new Ed25519Provider(privateKey);
       const did = new DID({ 
         provider: provider, 
-        resolver: KeyResolver.getResolver() 
+        resolver: KeyResolver.default.getResolver() 
       });
       
       await did.authenticate();
@@ -51,7 +74,7 @@ export class IdentityService {
     }
   }
 
-  async createJWS(payload: JWSPayload): Promise<DagJWS> {
+  async createJWS(payload: JWSPayload): Promise<any> {
     try {
       if (!this.identity) {
         throw new Error('Identity not initialized - cannot create JWS without private key');
@@ -69,7 +92,7 @@ export class IdentityService {
     return this.identity?.id || 'no-identity';
   }
 
-  getIdentity(): DID | null {
+  getIdentity(): any {
     return this.identity;
   }
 }

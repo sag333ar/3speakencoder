@@ -62,11 +62,15 @@ export class ThreeSpeakEncoder {
       logger.info('🔧 Initializing services...');
       
       // Initialize all services
-      await this.identity.initialize();
-      logger.info('✅ Identity service ready');
+      // TODO: Temporarily disabled identity service due to ES module issues
+      // await this.identity.initialize();
+      // logger.info('✅ Identity service ready');
+      logger.info('⚠️ Identity service temporarily disabled');
       
-      await this.ipfs.initialize();
-      logger.info('✅ IPFS service ready');
+      // TODO: Temporarily disabled IPFS service - no IPFS node running
+      // await this.ipfs.initialize();
+      // logger.info('✅ IPFS service ready');
+      logger.info('⚠️ IPFS service temporarily disabled - no IPFS node running');
       
       await this.processor.initialize();
       logger.info('✅ Video processor ready');
@@ -75,7 +79,8 @@ export class ThreeSpeakEncoder {
       logger.info('✅ Pending pin service ready');
       
       // Set identity service for gateway client
-      this.gateway.setIdentityService(this.identity);
+      // TODO: Temporarily disabled due to ES module issues
+      // this.gateway.setIdentityService(this.identity);
       
       await this.gateway.initialize();
       logger.info('✅ Gateway client ready');

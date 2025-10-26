@@ -12,14 +12,20 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=production
+# Install all dependencies (including devDependencies for build)
+RUN npm install
 
 # Copy app source
 COPY . .
 
 # Build TypeScript
 RUN npm run build
+
+# Copy dashboard files to dist
+RUN cp -r src/dashboard dist/
+
+# Remove devDependencies after build
+RUN npm prune --production
 
 # Create work directory for video processing
 RUN mkdir -p /app/work && chmod 777 /app/work
@@ -36,12 +42,12 @@ ENV NODE_ENV=production
 ENV LOG_LEVEL=info
 ENV WORK_DIR=/app/work
 
-# Start the encoder
-CMD ["npm", "start"]
+# Start the encoder (using compiled version)
+CMD ["npm", "run", "start:compiled"]
 
 # Labels for metadata
-LABEL org.opencontainers.image.title="3Speak Video Encoder"
-LABEL org.opencontainers.image.description="Decentralized video encoding for Web3"
+LABEL org.opencontainers.image.title="Sagar Video Encoder"
+LABEL org.opencontainers.image.description="Sagar video encoding for Web3"
 LABEL org.opencontainers.image.url="https://3speak.tv"
 LABEL org.opencontainers.image.source="https://github.com/menobass/3speakencoder"
 LABEL org.opencontainers.image.vendor="3Speak"

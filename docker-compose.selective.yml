@@ -1,0 +1,210 @@
+version: '3.8'
+
+# Flexible Docker Compose for selective encoder instances
+# Usage: docker-compose -f docker-compose.selective.yml up encoder-1 encoder-2
+
+services:
+  # Load Balancer - Nginx to distribute requests across encoder instances
+  nginx:
+    image: nginx:alpine
+    container_name: 3speak-nginx-lb
+    restart: unless-stopped
+    ports:
+      - "3001:80"  # Dashboard
+      - "3002:81"  # API
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - encoder-network
+
+  # Encoder Instance 1
+  encoder-1:
+    build: .
+    image: ghcr.io/menobass/3speakencoder:latest
+    container_name: 3speak-encoder-1
+    restart: unless-stopped
+    profiles: ["encoder-1"]
+    
+    expose:
+      - "3001"
+      - "3002"
+    
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+      - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
+      - WORK_DIR=/app/work
+      - INSTANCE_ID=encoder-1
+      
+    volumes:
+      - encoder_work_1:/app/work
+      - encoder_logs_1:/app/logs
+    
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    networks:
+      - encoder-network
+
+  # Encoder Instance 2
+  encoder-2:
+    build: .
+    image: ghcr.io/menobass/3speakencoder:latest
+    container_name: 3speak-encoder-2
+    restart: unless-stopped
+    profiles: ["encoder-2"]
+    
+    expose:
+      - "3001"
+      - "3002"
+    
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+      - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
+      - WORK_DIR=/app/work
+      - INSTANCE_ID=encoder-2
+      
+    volumes:
+      - encoder_work_2:/app/work
+      - encoder_logs_2:/app/logs
+    
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    networks:
+      - encoder-network
+
+  # Encoder Instance 3
+  encoder-3:
+    build: .
+    image: ghcr.io/menobass/3speakencoder:latest
+    container_name: 3speak-encoder-3
+    restart: unless-stopped
+    profiles: ["encoder-3"]
+    
+    expose:
+      - "3001"
+      - "3002"
+    
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+      - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
+      - WORK_DIR=/app/work
+      - INSTANCE_ID=encoder-3
+      
+    volumes:
+      - encoder_work_3:/app/work
+      - encoder_logs_3:/app/logs
+    
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    networks:
+      - encoder-network
+
+  # Encoder Instance 4
+  encoder-4:
+    build: .
+    image: ghcr.io/menobass/3speakencoder:latest
+    container_name: 3speak-encoder-4
+    restart: unless-stopped
+    profiles: ["encoder-4"]
+    
+    expose:
+      - "3001"
+      - "3002"
+    
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+      - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
+      - WORK_DIR=/app/work
+      - INSTANCE_ID=encoder-4
+      
+    volumes:
+      - encoder_work_4:/app/work
+      - encoder_logs_4:/app/logs
+    
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    networks:
+      - encoder-network
+
+# Named volumes for each encoder instance
+volumes:
+  encoder_work_1:
+    driver: local
+  encoder_logs_1:
+    driver: local
+  encoder_work_2:
+    driver: local
+  encoder_logs_2:
+    driver: local
+  encoder_work_3:
+    driver: local
+  encoder_logs_3:
+    driver: local
+  encoder_work_4:
+    driver: local
+  encoder_logs_4:
+    driver: local
+
+# Network for encoder communication
+networks:
+  encoder-network:
+    driver: bridge
