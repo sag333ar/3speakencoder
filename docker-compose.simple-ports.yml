@@ -1,6 +1,30 @@
 version: '3.8'
 
 services:
+  # IPFS Node - Shared across all encoders
+  ipfs:
+    image: ipfs/go-ipfs:latest
+    container_name: 3speak-ipfs
+    restart: unless-stopped
+    ports:
+      - "5001:5001"  # API
+      - "4001:4001"  # Gateway
+      - "8080:8080"  # Web UI
+    volumes:
+      - ipfs_data:/data/ipfs
+      - ipfs_staging:/export
+    environment:
+      - IPFS_PROFILE=server
+    command: daemon --migrate=true --agent-version-suffix=docker
+    healthcheck:
+      test: ["CMD", "ipfs", "id"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - encoder-network
+
   # Encoder Instance 1 - Port 3001
   encoder-1:
     build: .
@@ -16,9 +40,14 @@ services:
       - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
       - WORK_DIR=/app/work
       - INSTANCE_ID=encoder-1
+      - IPFS_API_URL=http://ipfs:5001
     volumes:
       - encoder_work_1:/app/work
       - encoder_logs_1:/app/logs
+    depends_on:
+      - ipfs
+    networks:
+      - encoder-network
     deploy:
       resources:
         limits:
@@ -49,9 +78,14 @@ services:
       - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
       - WORK_DIR=/app/work
       - INSTANCE_ID=encoder-2
+      - IPFS_API_URL=http://ipfs:5001
     volumes:
       - encoder_work_2:/app/work
       - encoder_logs_2:/app/logs
+    depends_on:
+      - ipfs
+    networks:
+      - encoder-network
     deploy:
       resources:
         limits:
@@ -82,9 +116,14 @@ services:
       - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
       - WORK_DIR=/app/work
       - INSTANCE_ID=encoder-3
+      - IPFS_API_URL=http://ipfs:5001
     volumes:
       - encoder_work_3:/app/work
       - encoder_logs_3:/app/logs
+    depends_on:
+      - ipfs
+    networks:
+      - encoder-network
     deploy:
       resources:
         limits:
@@ -115,9 +154,14 @@ services:
       - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
       - WORK_DIR=/app/work
       - INSTANCE_ID=encoder-4
+      - IPFS_API_URL=http://ipfs:5001
     volumes:
       - encoder_work_4:/app/work
       - encoder_logs_4:/app/logs
+    depends_on:
+      - ipfs
+    networks:
+      - encoder-network
     deploy:
       resources:
         limits:
@@ -148,9 +192,14 @@ services:
       - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
       - WORK_DIR=/app/work
       - INSTANCE_ID=encoder-5
+      - IPFS_API_URL=http://ipfs:5001
     volumes:
       - encoder_work_5:/app/work
       - encoder_logs_5:/app/logs
+    depends_on:
+      - ipfs
+    networks:
+      - encoder-network
     deploy:
       resources:
         limits:
@@ -181,9 +230,14 @@ services:
       - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
       - WORK_DIR=/app/work
       - INSTANCE_ID=encoder-6
+      - IPFS_API_URL=http://ipfs:5001
     volumes:
       - encoder_work_6:/app/work
       - encoder_logs_6:/app/logs
+    depends_on:
+      - ipfs
+    networks:
+      - encoder-network
     deploy:
       resources:
         limits:
@@ -214,9 +268,14 @@ services:
       - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
       - WORK_DIR=/app/work
       - INSTANCE_ID=encoder-7
+      - IPFS_API_URL=http://ipfs:5001
     volumes:
       - encoder_work_7:/app/work
       - encoder_logs_7:/app/logs
+    depends_on:
+      - ipfs
+    networks:
+      - encoder-network
     deploy:
       resources:
         limits:
@@ -247,9 +306,14 @@ services:
       - HIVE_USERNAME=${HIVE_USERNAME:-your-hive-username}
       - WORK_DIR=/app/work
       - INSTANCE_ID=encoder-8
+      - IPFS_API_URL=http://ipfs:5001
     volumes:
       - encoder_work_8:/app/work
       - encoder_logs_8:/app/logs
+    depends_on:
+      - ipfs
+    networks:
+      - encoder-network
     deploy:
       resources:
         limits:
@@ -267,6 +331,13 @@ services:
 
 # Named volumes for each encoder instance
 volumes:
+  # IPFS volumes
+  ipfs_data:
+    driver: local
+  ipfs_staging:
+    driver: local
+  
+  # Encoder volumes
   encoder_work_1:
     driver: local
   encoder_logs_1:
@@ -299,3 +370,8 @@ volumes:
     driver: local
   encoder_logs_8:
     driver: local
+
+# Networks
+networks:
+  encoder-network:
+    driver: bridge

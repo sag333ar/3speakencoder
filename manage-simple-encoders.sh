@@ -48,7 +48,7 @@ show_help() {
     echo "  start [count]         Start specified number of encoders (1-8)"
     echo "  stop                  Stop all encoders"
     echo "  status                Show status of all encoders"
-    echo "  logs [encoder]        Show logs for specific encoder (1-8)"
+    echo "  logs [encoder|all]    Show logs for specific encoder (1-8) or all services"
     echo "  dashboard [encoder]   Open dashboard for specific encoder"
     echo "  help                  Show this help message"
     echo ""
@@ -57,6 +57,7 @@ show_help() {
     echo "  $0 status             Show status of all running encoders"
     echo "  $0 dashboard 1        Open dashboard for encoder 1 (port 3001)"
     echo "  $0 logs 2             Show logs for encoder 2"
+    echo "  $0 logs all           Show logs for all services (IPFS + encoders)"
     echo ""
     echo "Port Mapping:"
     echo "  Encoder 1: Dashboard 3001, API 3002"
@@ -170,12 +171,18 @@ show_logs() {
     local encoder="$1"
     
     if [ -z "$encoder" ]; then
-        print_error "Please specify encoder number (1-8)"
+        print_error "Please specify encoder number (1-8) or 'all' for all services"
         return 1
     fi
     
+    if [ "$encoder" = "all" ]; then
+        print_header "Logs for All Services (IPFS + All Encoders)"
+        docker-compose -f "$COMPOSE_FILE" logs -f
+        return 0
+    fi
+    
     if ! [[ "$encoder" =~ ^[1-8]$ ]]; then
-        print_error "Encoder number must be between 1 and 8"
+        print_error "Encoder number must be between 1 and 8, or use 'all'"
         return 1
     fi
     

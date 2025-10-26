@@ -67,7 +67,7 @@ export async function loadConfig(): Promise<EncoderConfig> {
         api: process.env.GATEWAY_URL || 'https://encoder-gateway.infra.3speak.tv'
       },
       ipfs: {
-        apiAddr: process.env.IPFS_API_ADDR || '/ip4/127.0.0.1/tcp/5001',
+        apiAddr: process.env.IPFS_API_URL || process.env.IPFS_API_ADDR || '/ip4/127.0.0.1/tcp/5001',
         threespeak_endpoint: process.env.THREESPEAK_IPFS_ENDPOINT || 'http://65.21.201.94:5002'
       },
       encoder: {

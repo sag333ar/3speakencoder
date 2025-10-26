@@ -13,11 +13,13 @@ export class IPFSService {
 
   async initialize(): Promise<void> {
     try {
-      // Parse IPFS API address
-      const apiAddr = this.config.ipfs?.apiAddr || '/ip4/127.0.0.1/tcp/5001';
+      // Get IPFS API URL from environment variable or config
+      const ipfsApiUrl = process.env.IPFS_API_URL || this.config.ipfs?.apiAddr || '/ip4/127.0.0.1/tcp/5001';
       
-      // Convert multiaddr to HTTP URL
-      const url = this.multiaddrToUrl(apiAddr);
+      // Convert multiaddr to HTTP URL if needed
+      const url = ipfsApiUrl.startsWith('http') ? ipfsApiUrl : this.multiaddrToUrl(ipfsApiUrl);
+      
+      logger.info(`🔗 Connecting to IPFS at: ${url}`);
       
       // Create IPFS client
       this.client = create({ url });
@@ -112,8 +114,13 @@ export class IPFSService {
   async getPeerId(): Promise<string> {
     if (!this.peerId) {
       try {
+        // Get IPFS API URL from environment variable or config
+        const ipfsApiUrl = process.env.IPFS_API_URL || this.config.ipfs?.apiAddr || '/ip4/127.0.0.1/tcp/5001';
+        
+        // Convert multiaddr to HTTP URL if needed
+        const url = ipfsApiUrl.startsWith('http') ? ipfsApiUrl : this.multiaddrToUrl(ipfsApiUrl);
+        
         // Use direct HTTP API call to avoid multiaddr parsing issues
-        const url = this.multiaddrToUrl(this.config.ipfs?.apiAddr || '/ip4/127.0.0.1/tcp/5001');
         const axios = await import('axios');
         const response = await axios.default.post(`${url}/api/v0/id`, null, {
           timeout: 10000
